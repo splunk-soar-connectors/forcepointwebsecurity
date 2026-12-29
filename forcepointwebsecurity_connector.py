@@ -48,7 +48,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
         if response.status_code == 200:
             return phantom.APP_SUCCESS, {}
 
-        return action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None
+        return action_result.set_status(
+            phantom.APP_ERROR, "Empty response and no information in the header"
+        ), None
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -74,14 +76,18 @@ class ForcepointWebSecurityConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+            ), None
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return phantom.APP_SUCCESS, resp_json
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return action_result.set_status(phantom.APP_ERROR, message), None
 
@@ -90,14 +96,18 @@ class ForcepointWebSecurityConnector(BaseConnector):
         try:
             resp_json = json.loads(r.text)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to parse text response as JSON. Error: {e!s}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to parse text response as JSON. Error: {e!s}"
+            ), None
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return phantom.APP_SUCCESS, resp_json
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return action_result.set_status(phantom.APP_ERROR, message), None
 
@@ -129,18 +139,24 @@ class ForcepointWebSecurityConnector(BaseConnector):
 
         # everything else is actually an error at this point
         message = "Can't process response from server. Status Code: {} Content-Type: {} Data from server: {}".format(
-            r.status_code, r.headers.get("Content-Type"), r.text.replace("{", "{{").replace("}", "}}")
+            r.status_code,
+            r.headers.get("Content-Type"),
+            r.text.replace("{", "{{").replace("}", "}}"),
         )
 
         return action_result.set_status(phantom.APP_ERROR, message), None
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, method="get"
+    ):
         resp_json = None
 
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Invalid method: {method}"
+            ), resp_json
 
         # Create the URL for the REST call
         url = f"https://{self._base_url}:{self._port}/api/web/v1/{endpoint}"
@@ -155,7 +171,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
                 params=params,
             )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+            ), resp_json
 
         return self._process_response(r, action_result)
 
@@ -200,7 +218,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
         self.save_progress("Attempting to commit transaction...")
         params = {"transactionid": transaction_id}
 
-        ret_val, response = self._make_rest_call("categories/commit", action_result, params=params, method="post")
+        ret_val, response = self._make_rest_call(
+            "categories/commit", action_result, params=params, method="post"
+        )
 
         self.debug_print("Commit transaction response", response)
 
@@ -231,12 +251,16 @@ class ForcepointWebSecurityConnector(BaseConnector):
 
         if not transaction_id:
             # If transaction_id doesn't exist, return the latest status
-            self.append_to_message('\nUnable to rollback due to not having a "Transaction ID", most likely not started.')
+            self.append_to_message(
+                '\nUnable to rollback due to not having a "Transaction ID", most likely not started.'
+            )
             return None
 
         params = {"transactionid": transaction_id}
 
-        ret_val, response = self._make_rest_call("categories/rollback", action_result, params=params, method="post")
+        ret_val, response = self._make_rest_call(
+            "categories/rollback", action_result, params=params, method="post"
+        )
 
         self.debug_print("Rollback transaction response", response)
 
@@ -251,7 +275,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
             self.append_to_message("Successfully rolled back transaction.")
             return response["Rollback Time"]
 
-        self.append_to_message(f'Missing "Rollback Time" when attempting to cancel transaction: {response}')
+        self.append_to_message(
+            f'Missing "Rollback Time" when attempting to cancel transaction: {response}'
+        )
         return None
 
     def _get_categories(self, action_result):
@@ -303,7 +329,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
 
         return self._make_rest_call("categories/urls", action_result, params=params)
 
-    def _create_category(self, action_result, transaction_id, category_name, description=None, parent_id=0):
+    def _create_category(
+        self, action_result, transaction_id, category_name, description=None, parent_id=0
+    ):
         """Create category using the Forcepoint API to be used as a container for IPs and URLs.
 
         Args:
@@ -318,14 +346,19 @@ class ForcepointWebSecurityConnector(BaseConnector):
             dict: response from Forcepoint
         """
         self.save_progress("Creating category...")
-        data = {"Transaction ID": transaction_id, "Categories": [{"Category Name": category_name, "Parent": parent_id}]}
+        data = {
+            "Transaction ID": transaction_id,
+            "Categories": [{"Category Name": category_name, "Parent": parent_id}],
+        }
 
         if description:
             data["Categories"][0]["Category Description"] = description
 
         self.debug_print("Creating category request", data)
 
-        ret_val, response = self._make_rest_call("categories", action_result, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            "categories", action_result, data=data, method="post"
+        )
         if phantom.is_fail(ret_val):
             message = f"Failed to create category. Error Response: {response}. Error Message: {action_result.get_message()}"
             return action_result.set_status(phantom.APP_ERROR, message), None
@@ -384,7 +417,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
         # Create a map of IPs/ URLs to Category Names to return
         category_map = {obj: [] for obj in objects}
         for category in flat_categories:
-            ret_val, cat_details = self._get_category_contents(action_result, category["Category Name"])
+            ret_val, cat_details = self._get_category_contents(
+                action_result, category["Category Name"]
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
 
@@ -456,12 +491,13 @@ class ForcepointWebSecurityConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if cat.lower() not in [category["Category Name"].lower() for category in self._flatten_categories(categories["Categories"])]:
+        if cat.lower() not in [
+            category["Category Name"].lower()
+            for category in self._flatten_categories(categories["Categories"])
+        ]:
             if not create_cat:
                 # Asked to not create category, attempt rollback and return error
-                message = (
-                    f'Category "{cat}" does not exist. Create the category or enable the "create_category" option on this action and try again'
-                )
+                message = f'Category "{cat}" does not exist. Create the category or enable the "create_category" option on this action and try again'
                 return action_result.set_status(phantom.APP_ERROR, message)
             else:
                 # Set boolean to create a category when the transaction has been started.
@@ -477,7 +513,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
 
         # Create new category first, if needed
         if create_new_category:
-            ret_val, create_response = self._create_category(action_result, transaction_id, cat, "Auto-generated category from Phantom")
+            ret_val, create_response = self._create_category(
+                action_result, transaction_id, cat, "Auto-generated category from Phantom"
+            )
             if phantom.is_fail(ret_val):
                 # Creating container failed, attempt rollback and return error
                 ret_val, rollback_time = self._rollback_transaction(action_result, transaction_id)
@@ -490,7 +528,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
         summary["category"] = cat
         self.debug_print("adding to category", payload)
 
-        ret_val, add_obj_response = self._make_rest_call("categories/urls", action_result, data=payload, method="post")
+        ret_val, add_obj_response = self._make_rest_call(
+            "categories/urls", action_result, data=payload, method="post"
+        )
         if phantom.is_fail(ret_val):
             # Adding IPs or URLs to a container failed, attempt rollback and return error
             ret_val, rollback_time = self._rollback_transaction(action_result, transaction_id)
@@ -585,14 +625,18 @@ class ForcepointWebSecurityConnector(BaseConnector):
         count_failures = 0
         for payload in payloads:
             payload["Transaction ID"] = transaction_id
-            ret_val, response = self._make_rest_call("categories/delete/urls", action_result, data=payload, method="post")
+            ret_val, response = self._make_rest_call(
+                "categories/delete/urls", action_result, data=payload, method="post"
+            )
             if phantom.is_fail(ret_val):
                 response["failed_to_delete"] = True
                 count_failures += 1
                 # If all deletions failed, rollback transaction
                 if count_failures == len(payloads):
                     # Deleting objects failed, attempt rollback and return error
-                    ret_val, rollback_time = self._rollback_transaction(action_result, transaction_id)
+                    ret_val, rollback_time = self._rollback_transaction(
+                        action_result, transaction_id
+                    )
                     summary["rollback_time"] = rollback_time
                     return action_result.get_status()
             response.update(payload)
@@ -740,7 +784,9 @@ class ForcepointWebSecurityConnector(BaseConnector):
         payload = {"Category Names": [cat], "Transaction ID": transaction_id}
 
         # Delete category
-        ret_val, response = self._make_rest_call("categories/delete", action_result, data=payload, method="post")
+        ret_val, response = self._make_rest_call(
+            "categories/delete", action_result, data=payload, method="post"
+        )
         if phantom.is_fail(ret_val):
             # Deleting category failed, attempt rollback and return error
             ret_val, rollback_time = self._rollback_transaction(action_result, transaction_id)
@@ -877,7 +923,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
