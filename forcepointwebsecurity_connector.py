@@ -430,7 +430,7 @@ class ForcepointWebSecurityConnector(BaseConnector):
                     if curr_obj in category_map:
                         category_map[curr_obj].append(category["Category Name"])
                         break
-                    elif curr_obj.split("//")[-1] in category_map.keys():
+                    elif curr_obj.split("//")[-1] in category_map:
                         category_map[curr_obj.split("//")[-1]].append(category["Category Name"])
                         break
 
