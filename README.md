@@ -1,7 +1,7 @@
 # Forcepoint Web Security
 
 Publisher: Splunk Community <br>
-Connector Version: 2.0.4 <br>
+Connector Version: 2.0.5 <br>
 Product Vendor: Forcepoint <br>
 Product Name: Web Security <br>
 Minimum Product Version: 7.0.0
