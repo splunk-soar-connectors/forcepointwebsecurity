@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 2.0.4 <br>
 Product Vendor: Forcepoint <br>
 Product Name: Web Security <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app provides category management and blocking actions for the Forcepoint Web Security platform
 

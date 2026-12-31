@@ -8,7 +8,7 @@
     "logo_dark": "logo_forcepoint_dark.svg",
     "product_name": "Web Security",
     "product_version_regex": ".*",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "publisher": "Splunk Community",
     "contributors": [
         {
@@ -20,7 +20,7 @@
     "utctime_updated": "2026-07-21T05:02:05.044339Z",
     "package_name": "phantom_forcepointwebsecurity",
     "main_module": "forcepointwebsecurity_connector.py",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": true,
     "app_wizard_version": "1.0.0",
     "configuration": {
@@ -1294,9 +1294,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
